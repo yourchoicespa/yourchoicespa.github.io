@@ -86,8 +86,8 @@ $('note').textContent=data.note||'';$('note').hidden=!data.note;draw()};
 /* ---- frame: the designer's own outline, corners fixed and edges stretched ---- */
 const CARD='M395.64 64.83L395.64 530.45C378.71 530.45 364.99 544.14 364.99 561.03L54.53 561.03C54.53 544.14 40.81 530.45 23.89 530.45L23.89 64.83C40.81 64.83 54.53 51.14 54.53 34.25L364.99 34.25C364.99 51.14 378.71 64.83 395.64 64.83Z',LINE='M220.49 41.06C234.20 41.15 234.19 43.14 247.90 43.23C261.61 43.32 261.63 41.34 275.34 41.43C289.05 41.52 289.03 43.51 302.74 43.60C316.46 43.69 316.47 41.71 330.18 41.80C343.90 41.89 343.87 42.29 357.48 43.96C357.48 47.13 359.04 48.90 359.95 51.77C360.90 54.74 360.56 58.39 362.33 60.87C364.13 63.38 367.70 64.22 370.18 66.05C372.64 67.87 374.49 71.05 377.44 72.03C380.30 72.97 384.66 72.51 387.83 72.51C389.41 117.50 385.85 117.56 385.85 162.58C385.85 207.60 387.83 207.60 387.83 252.61C387.83 297.63 385.85 297.63 385.85 342.65C385.85 387.67 387.83 387.67 387.83 432.69C387.83 477.72 387.43 477.71 385.85 522.70C382.68 522.70 380.92 524.19 378.07 525.13C375.11 526.11 371.46 525.81 369.00 527.63C366.52 529.46 365.74 533.05 363.94 535.56C362.17 538.04 359.02 539.93 358.07 542.91C357.15 545.77 357.65 550.12 357.65 553.29C328.09 554.87 327.99 551.31 298.38 551.31C268.77 551.31 268.77 553.29 239.15 553.29C209.54 553.29 209.54 551.31 179.92 551.31C150.31 551.31 150.31 553.29 120.69 553.29C91.08 553.29 91.09 552.89 61.52 551.31C61.52 548.14 60.02 546.37 59.11 543.51C58.16 540.54 58.51 536.89 56.74 534.41C54.94 531.90 51.36 531.06 48.89 529.23C46.43 527.41 44.58 524.23 41.63 523.25C38.77 522.31 34.42 522.77 31.24 522.77C29.66 477.78 33.23 477.72 33.23 432.70C33.23 387.68 31.24 387.68 31.24 342.66C31.24 297.64 33.23 297.64 33.23 252.63C33.23 207.60 31.24 207.60 31.24 162.58C31.24 117.56 31.64 117.57 33.23 72.58C36.40 72.58 38.15 71.09 41.01 70.14C43.96 69.17 47.61 69.47 50.07 67.65C52.55 65.82 53.33 62.23 55.12 59.71C56.90 57.23 60.05 55.34 61.00 52.37C61.91 49.51 61.34 45.17 61.34 41.99C74.86 40.25 75.11 43.79 88.75 43.62C102.39 43.45 102.36 41.46 116.00 41.29C129.63 41.11 129.66 43.10 143.30 42.92C156.93 42.75 156.91 40.77 170.55 40.59C184.19 40.42 184.21 42.40 197.85 42.23Z',main=document.querySelector('main');
 /* ---- settled snow: N columns along the card's top edge; tgt is where each is heading, hgt what is drawn ---- */
-const N=120,hgt=Array(N+1).fill(0),tgt=Array.from({length:N+1},(_,i)=>5+1.6*Math.sin(i*.35));let edge=0,settle=0,bank=0;
-const cap=i=>{const room=Math.min(34,parseFloat(getComputedStyle(main).marginTop)*.62);return room*Math.pow(Math.min(1,(i+4)/16,(N-i+4)/16),.5)*(.8+.2*Math.sin(i*.23+1))};
+const N=120,hgt=Array(N+1).fill(0),tgt=Array.from({length:N+1},(_,i)=>5+1.6*Math.sin(i*.35));let edge=0,settle=0,bank=0,age=0,room=20;
+const cap=i=>{return room*Math.pow(Math.min(1,(i+4)/16,(N-i+4)/16),.5)*(.8+.2*Math.sin(i*.23+1))};
 const land=(x,r)=>{const c=x*N,w=main.clientWidth-2*edge,sg=Math.max(2,15/(w/N));
   for(let i=0;i<=N;i++)tgt[i]=Math.min(cap(i),tgt[i]+r*.5*Math.exp(-((i-c)**2)/(2*sg*sg)));settle=2};
 const pile=()=>{const W=main.clientWidth,x0=edge-3,w=W-2*x0,f=v=>v.toFixed(1);
@@ -111,7 +111,7 @@ const draw=()=>{
   const m=(v,a,b,c,d,L)=>v<c?(v-a)*k:v>d?L-(b-v)*k:(c-a)*k+(v-c)/(d-c)*(L-(b-d+c-a)*k);
   const fit=p=>p.replace(/([\d.]+) ([\d.]+)/g,(_,x,y)=>m(+x,23.89,395.64,75,345,W).toFixed(1)+' '+m(+y,34.25,561.03,76,518,H).toFixed(1));
   $('card').setAttribute('d',fit(CARD));$('line').setAttribute('d',fit(LINE));
-  edge=30.6*k-2;pile()};
+  edge=30.6*k-2;room=Math.min(34,parseFloat(getComputedStyle(main).marginTop)*.62);pile()};
 const ro=new ResizeObserver(draw);ro.observe(main);draw();
 $('note').hidden=true;
 fetch('menu.txt?t='+Date.now(),{cache:'no-store'}).then(q=>q.ok?q.text():Promise.reject()).then(t=>{data=parse(t);show()}).catch(()=>{$('menu').className='empty';$('menu').append(el('p',{textContent:'تعذّر تحميل المنيو. حدّث الصفحة بعد لحظات.'}))});
@@ -130,6 +130,8 @@ const paint=()=>{cx.clearRect(0,0,W,H);for(const f of fl){cx.save();cx.translate
 const size=()=>{const q=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*q;cv.height=H*q;cx.setTransform(q,0,0,q,0,0);const n=Math.min(150,Math.max(46,W*H/7500|0));while(fl.length<n)fl.push(make(1));fl.length=n;paint()};
 const tick=t=>{raf=0;const d=Math.min(.05,(t-last)/1000||0);last=t;wind+=(aim-wind)*d;
   const bx=main.getBoundingClientRect(),x0=bx.left+edge,ww=bx.width-2*edge;
+  /* a slow steady rise, so the pile fills in about a minute on any screen width */
+  if(age<80){age+=d;settle=2;for(let i=0;i<=N;i++){const c=cap(i);tgt[i]=Math.min(c,tgt[i]+c*d/70*(1+.5*Math.sin(i*.41)))}}
   if(settle>0){settle-=d;for(let i=0;i<=N;i++)hgt[i]+=(tgt[i]-hgt[i])*Math.min(1,d*3);pile()}
   fl.forEach((f,i)=>{const was=f.y;f.p+=d;f.y+=f.v*d;f.x+=(Math.sin(f.p)*14+wind*f.r*3)*d;f.a+=f.w*d;const u=(f.x-x0)/ww;if(f.l&&u>.01&&u<.99){const y=bx.top-hgt[Math.round(u*N)]-f.r*.3;if(was<=y&&f.y>y){land(u,f.r);fl[i]=make();return}}{const R=edge+2,g=Math.min(f.x-bx.left,bx.right-f.x);if(f.l&&g>0&&g<R*.9){const y=bx.top+Math.sqrt(R*R-g*g)-bank*(1-(g/R)**3);if(was<=y&&f.y>y){fl[i]=make();return}}}if(f.y>H+30)fl[i]=make();if(f.x<-30)f.x=W+25;if(f.x>W+30)f.x=-25});
   paint();go()};
